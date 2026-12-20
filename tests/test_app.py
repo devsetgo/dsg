@@ -950,7 +950,7 @@ lines = []
 logger.add(lambda m: lines.append(m.record["message"]), level="INFO")
 client = TestClient(app)
 client.get("/about")
-print("ACCESS", [line for line in lines if "/about" in line])
+print("ACCESS", [line for line in lines if "/about" in line], flush=True)
 os._exit(0)
 """
     root = Path(__file__).resolve().parents[1]
