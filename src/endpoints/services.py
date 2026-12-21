@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # from pytz import timezone, UTC
 from fastapi import APIRouter, Query
-from fastapi.responses import ORJSONResponse
+from fastapi.responses import JSONResponse
 from loguru import logger
 from sqlalchemy import Select, asc
 
@@ -13,7 +13,7 @@ router = APIRouter()
 cat_list = ["is_post", "is_weblink", "is_system"]
 
 
-@router.get("/categories", response_class=ORJSONResponse)
+@router.get("/categories", response_class=JSONResponse)
 async def get_categories(
     category_name: str = Query(None, json_schema_extra={"enum": cat_list})
 ):
