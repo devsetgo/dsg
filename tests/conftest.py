@@ -3,11 +3,13 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from fastapi import Request
 from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.orm import declarative_base
 
 # Import individual tables instead of Base
+from src.functions.login_required import check_login as _real_check_login
 from src.main import app
 from src.resources import db_ops
 
@@ -344,9 +346,37 @@ async def _create_dummy_data(engine):
         await session.commit()
 
 
+def _override_check_login(is_admin: bool, user_identifier: str):
+    """Override the check_login dependency on the app.
+
+    Routes bind check_login via Depends() at import time, so patching the module
+    attribute does not reach them; dependency_overrides is the supported hook.
+    """
+
+    async def _fake_check_login(request: Request):
+        request.state.user_info = {
+            "user_identifier": user_identifier,
+            "timezone": "America/New_York",
+            "is_admin": is_admin,
+            "exp": 9999999999,
+            "mood_takeaway_months": 3,
+        }
+        return request.state.user_info
+
+    app.dependency_overrides[_real_check_login] = _fake_check_login
+
+
 # Auth bypass fixture
 @pytest.fixture
 def bypass_auth():
+    _override_check_login(False, "test-user-123")
+    try:
+        yield from _bypass_auth_patches()
+    finally:
+        app.dependency_overrides.pop(_real_check_login, None)
+
+
+def _bypass_auth_patches():
     """Bypass authentication for testing."""
 
     # Mock the entire authentication dependency chain
@@ -440,6 +470,14 @@ def bypass_auth():
 
 @pytest.fixture
 def bypass_admin_auth():
+    _override_check_login(True, "admin-user-123")
+    try:
+        yield from _bypass_admin_auth_patches()
+    finally:
+        app.dependency_overrides.pop(_real_check_login, None)
+
+
+def _bypass_admin_auth_patches():
     """Bypass authentication for admin testing."""
 
     # Mock the entire authentication dependency chain for admin
