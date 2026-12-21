@@ -2,6 +2,7 @@
 """
 Comprehensive tests for services.py module focusing on categories endpoint.
 """
+
 import pytest
 from unittest.mock import AsyncMock, patch, MagicMock
 from fastapi.testclient import TestClient

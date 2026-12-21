@@ -19,6 +19,7 @@ Functions:
 Usage:
     This module is designed to be imported and utilized within a FastAPI application to apply middleware configurations. By calling `add_middleware(app)`, an application can enhance its performance and functionality with response compression, session management, and conditional request logging.
 """
+
 import sys
 import time
 from typing import NoReturn

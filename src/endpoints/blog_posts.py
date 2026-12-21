@@ -22,6 +22,7 @@ Functions:
 Usage:
     This module is intended to be imported and used by other parts of the application, particularly where blog post management functionality is required. It provides a clear API for interacting with blog post data.
 """
+
 from datetime import datetime, UTC
 
 # from pytz import timezone, UTC
@@ -224,9 +225,7 @@ async def update_post(
     print(f"Updated data: {updated_data}")
     # Update the database
     data = _safe_record(
-        await db_ops.update_one(
-            table=Posts, record_id=post_id, new_values=updated_data
-        )
+        await db_ops.update_one(table=Posts, record_id=post_id, new_values=updated_data)
     )
     if data is None:
         logger.error(f"Failed to update post with ID: {post_id}")

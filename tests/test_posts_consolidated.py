@@ -2,6 +2,7 @@
 """
 Consolidated posts tests - combines test_posts.py and test_posts_fixed.py
 """
+
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 from fastapi.testclient import TestClient

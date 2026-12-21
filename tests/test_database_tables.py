@@ -2,6 +2,7 @@
 """
 Test database table models to improve coverage.
 """
+
 import pytest
 from datetime import datetime
 from unittest.mock import MagicMock

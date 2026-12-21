@@ -21,6 +21,7 @@ Routes:
 Usage:
     This module is intended to be used as part of a larger application that requires information about Python packages from PyPI. It can be mounted on a FastAPI application to provide API endpoints for checking package details.
 """
+
 import uuid
 from typing import List
 

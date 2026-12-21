@@ -2,6 +2,7 @@
 """
 Consolidated coverage tests - combines various coverage-focused test files
 """
+
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 

@@ -22,6 +22,7 @@ Models:
 Usage:
     This module is intended to be imported wherever database ORM models are required within the application, such as in database initialization scripts, CRUD operation handlers, and when performing queries or updates to the database.
 """
+
 import re
 
 from dsg_lib.async_database_functions import base_schema
@@ -462,7 +463,9 @@ class OCRJob(schema_base, async_db.Base):
 
 class Notifications(schema_base, async_db.Base):
     __tablename__ = "notifications"
-    __tableargs__ = {"comment": "User notifications from background tasks and system events"}
+    __tableargs__ = {
+        "comment": "User notifications from background tasks and system events"
+    }
 
     user_id = Column(String, ForeignKey("users.pkid"), nullable=False, index=True)
     message = Column(String(500), nullable=False)

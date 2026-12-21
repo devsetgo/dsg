@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Comprehensive tests for web_links endpoints - targeting 85%+ coverage."""
+
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch, mock_open
 from datetime import datetime

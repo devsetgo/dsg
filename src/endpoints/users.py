@@ -34,6 +34,7 @@ API Endpoints:
 Usage:
     This module is intended to be used as part of a larger FastAPI application. It can be mounted as a router to handle user-related routes, providing a RESTful API for user management and authentication.
 """
+
 from datetime import datetime, timedelta
 
 from dsg_lib.common_functions.email_validation import validate_email_address
@@ -138,7 +139,9 @@ async def edit_user_post(
         mood_takeaway_months = DEFAULT_MOOD_TAKEAWAY_MONTHS
         errors.append("Mood takeaway months must be a number")
 
-    if not (MIN_MOOD_TAKEAWAY_MONTHS <= mood_takeaway_months <= MAX_MOOD_TAKEAWAY_MONTHS):
+    if not (
+        MIN_MOOD_TAKEAWAY_MONTHS <= mood_takeaway_months <= MAX_MOOD_TAKEAWAY_MONTHS
+    ):
         errors.append(
             f"Mood takeaway months must be between {MIN_MOOD_TAKEAWAY_MONTHS} and {MAX_MOOD_TAKEAWAY_MONTHS}"
         )

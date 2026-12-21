@@ -21,6 +21,7 @@ Dependencies:
     - .endpoints: A package containing individual modules for each specific application endpoint, such as admin, blog_posts, and users.
     - .resources: Houses shared resources like HTML templates, facilitating consistent response rendering across endpoints.
 """
+
 import time
 from typing import Any, Dict, NoReturn
 

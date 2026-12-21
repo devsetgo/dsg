@@ -26,6 +26,7 @@ Imports:
     ..resources.db_ops
         Provides database operations.
 """
+
 import csv
 import random
 import re
@@ -305,10 +306,8 @@ async def store_package_data(
     Example:
         await store_package_data(package_data={"package_name": "requests"}, request_group_id="12345")
     """
-    logger.debug(
-        f"Starting store_package_data with package_data: {package_data} and\
-             request_group_id: {request_group_id}"
-    )
+    logger.debug(f"Starting store_package_data with package_data: {package_data} and\
+             request_group_id: {request_group_id}")
     # Check if the library name already exists in the database
     library_name_results = await db_ops.read_query(
         Select(LibraryName).where(LibraryName.name == package_data["package_name"])
@@ -342,7 +341,5 @@ async def store_package_data(
         logger.debug(f"Successfully stored package data: {package_data}")
     except Exception as e:
         logger.error(f"Failed to store package data: {package_data}. Error: {e}")
-    logger.debug(
-        f"Finished store_package_data with package_data: {package_data} and\
-             request_group_id: {request_group_id}"
-    )
+    logger.debug(f"Finished store_package_data with package_data: {package_data} and\
+             request_group_id: {request_group_id}")

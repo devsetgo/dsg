@@ -26,6 +26,7 @@ Functions:
 Usage:
     This module is executed to start the FastAPI application, setting up logging, middleware, routes, and handling the application's lifespan events. It configures the application with a title, description, version, and documentation URLs, and initializes it with specified settings for debugging, middleware, and routes.
 """
+
 import signal
 from contextlib import asynccontextmanager
 
