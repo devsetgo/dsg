@@ -19,7 +19,7 @@ from typing import Dict, List, Optional
 
 from httpx import AsyncClient
 from loguru import logger
-from nameparser import HumanName
+from nameparser import parse as parse_name
 from openai import AsyncOpenAI
 
 from src.settings import settings
@@ -331,8 +331,8 @@ def name_check(name: str) -> bool:
         return True
 
     # Use nameparser for compound names (first + last name combinations)
-    parsed_name = HumanName(name)
-    if parsed_name.first and parsed_name.last:
+    parsed_name = parse_name(name)
+    if parsed_name.given and parsed_name.family:
         return True
 
     # Check for title indicators (Mr., Mrs., Dr., etc.)
