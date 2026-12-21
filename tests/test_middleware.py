@@ -2,6 +2,7 @@
 """
 Test middleware functionality to improve coverage.
 """
+
 import pytest
 from unittest.mock import AsyncMock, patch, MagicMock
 from fastapi import Request, Response

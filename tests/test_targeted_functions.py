@@ -3,6 +3,7 @@
 Targeted function tests to maximize coverage of high-impact modules.
 Tests individual functions with mocking to avoid complex dependencies.
 """
+
 import pytest
 from unittest.mock import patch, MagicMock, AsyncMock
 

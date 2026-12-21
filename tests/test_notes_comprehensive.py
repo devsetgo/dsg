@@ -2,6 +2,7 @@
 """
 Comprehensive tests for Notes endpoints module.
 """
+
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch, mock_open
 from fastapi.testclient import TestClient

@@ -33,7 +33,6 @@ from sqlalchemy import Select
 from ..db_tables import OCRJob
 from ..resources import db_ops
 
-
 # Configure OCR directories
 OCR_BASE_DIR = Path(__file__).parent.parent.parent / "pdf" / "data"
 OCR_INPUT_DIR = OCR_BASE_DIR / "ocr-in"

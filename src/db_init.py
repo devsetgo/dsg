@@ -21,6 +21,7 @@ Functions:
 Usage:
     This module is intended to be imported at the application startup to ensure the database connection is configured correctly. It automatically constructs the database URI from the application settings and logs it for debugging purposes.
 """
+
 from dsg_lib.async_database_functions import async_database, database_config
 from loguru import logger
 

@@ -34,6 +34,7 @@ Author:
     Mike Ryan
     MIT Licensed
 """
+
 import random
 
 from loguru import logger

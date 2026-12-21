@@ -3,6 +3,7 @@
 High impact coverage tests targeting modules with lowest coverage percentages.
 Focuses on modules that have zero or very low coverage with many statements.
 """
+
 import pytest
 from unittest.mock import patch, MagicMock, AsyncMock
 

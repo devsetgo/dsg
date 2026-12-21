@@ -2,6 +2,7 @@
 """
 Simplified tests for devtools.py focusing on coverage without complex error handling.
 """
+
 import pytest
 from unittest.mock import AsyncMock, patch, MagicMock
 from fastapi.testclient import TestClient
