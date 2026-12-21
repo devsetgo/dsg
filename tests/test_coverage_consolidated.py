@@ -134,8 +134,8 @@ class TestCoverageMiddleware:
     def test_auth_middleware(self, client):
         """Test authentication middleware."""
         response = client.get("/admin/")
-        # Auth middleware should process the request
-        assert response.status_code in [200, 302, 403, 404]
+        # Unauthenticated: redirected to /error/401, which returns the real status
+        assert response.status_code == 401
 
     def test_error_middleware(self, client):
         """Test error middleware handles errors."""

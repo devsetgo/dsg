@@ -26,7 +26,17 @@ class TestWebLinksCore:
 
     def test_web_links_create_post(self, client, bypass_auth):
         """Test creating a web link via POST."""
-        with patch("src.endpoints.web_links.db_ops") as mock_db_ops:
+        with (
+            patch("src.endpoints.web_links.db_ops") as mock_db_ops,
+            patch("src.endpoints.web_links.ai") as mock_ai,
+            patch(
+                "src.endpoints.web_links.link_preview.capture_full_page_screenshot",
+                new_callable=AsyncMock,
+            ),
+        ):
+            # No real OpenAI or Selenium calls
+            mock_ai.get_url_summary = AsyncMock(return_value={"summary": "A summary"})
+            mock_ai.get_url_title = AsyncMock(return_value="A title")
             mock_weblink = MagicMock()
             mock_weblink.pkid = "link-123"
             mock_db_ops.create_one = AsyncMock(return_value=mock_weblink)
@@ -40,8 +50,8 @@ class TestWebLinksCore:
                 },
                 follow_redirects=False,
             )
-            # May redirect after successful creation or return various status codes
-            assert response.status_code in [200, 302, 303, 307]
+            assert response.status_code == 302
+            assert response.headers["location"] == "/weblinks/view/link-123"
 
     def test_web_links_view_link(self, client):
         """Test viewing a specific web link."""
@@ -123,12 +133,19 @@ class TestWebLinksCategories:
         """Test viewing web links by category."""
         with patch("src.endpoints.web_links.db_ops") as mock_db_ops:
             mock_links = [
-                MagicMock(to_dict=lambda: {"pkid": "link-1", "title": "Tech Link"})
+                MagicMock(
+                    to_dict=lambda: {
+                        "pkid": "link-1",
+                        "title": "Tech Link",
+                        "date_created": "2023-01-01T10:00:00",
+                        "date_updated": "2023-01-01T10:00:00",
+                    }
+                )
             ]
             mock_db_ops.read_query = AsyncMock(return_value=mock_links)
             mock_db_ops.count_query = AsyncMock(return_value=1)
 
-            response = client.get("/weblinks/category/tech")
+            response = client.get("/weblinks/pagination?category=tech")
             assert response.status_code == 200
 
 
@@ -137,7 +154,17 @@ class TestWebLinksManagement:
 
     def test_web_links_edit_form(self, client, bypass_auth):
         """Test web links edit form."""
-        with patch("src.endpoints.web_links.db_ops") as mock_db_ops:
+        with (
+            patch("src.endpoints.web_links.db_ops") as mock_db_ops,
+            patch("src.endpoints.web_links.ai") as mock_ai,
+            patch(
+                "src.endpoints.web_links.link_preview.capture_full_page_screenshot",
+                new_callable=AsyncMock,
+            ),
+        ):
+            mock_ai.get_url_summary = AsyncMock(return_value={"summary": "A summary"})
+            mock_ai.get_url_title = AsyncMock(return_value="A title")
+            mock_db_ops.update_one = AsyncMock(return_value=MagicMock(pkid="link-123"))
             mock_link = MagicMock()
             mock_link.to_dict.return_value = {
                 "pkid": "link-123",
@@ -147,8 +174,10 @@ class TestWebLinksManagement:
             }
             mock_db_ops.read_one_record = AsyncMock(return_value=mock_link)
 
-            response = client.get("/weblinks/edit/link-123")
-            assert response.status_code in [200, 307]  # Success or redirect
+            response = client.get("/weblinks/update/link-123", follow_redirects=False)
+            # Refreshes title and summary with AI, then redirects to the view page
+            assert response.status_code == 302
+            assert response.headers["location"] == "/weblinks/view/link-123"
 
     def test_web_links_edit_post(self, client, bypass_auth):
         """Test editing a web link."""
@@ -186,7 +215,8 @@ class TestWebLinksImport:
     def test_web_links_import_form(self, client, bypass_auth):
         """Test web links import form."""
         response = client.get("/weblinks/import")
-        assert response.status_code in [200, 307]  # Success or redirect
+        # There is no import form route; only /weblinks/bulk exists
+        assert response.status_code == 404
 
     def test_web_links_import_process(self, client, bypass_auth):
         """Test web links import processing."""
@@ -217,11 +247,15 @@ class TestWebLinksValidation:
         """Test creating web link with invalid URL."""
         with (
             patch("src.endpoints.web_links.db_ops") as mock_db_ops,
+            patch("src.endpoints.web_links.ai") as mock_ai,
             patch(
                 "src.endpoints.web_links.link_preview.capture_full_page_screenshot",
                 new_callable=AsyncMock,
             ) as mock_screenshot,
         ):
+            # No real OpenAI calls
+            mock_ai.get_url_summary = AsyncMock(return_value={"summary": "A summary"})
+            mock_ai.get_url_title = AsyncMock(return_value="A title")
 
             # Setup mocks - make db_ops.create_one async
             mock_db_ops.create_one = AsyncMock(
@@ -239,8 +273,8 @@ class TestWebLinksValidation:
                 },
                 follow_redirects=False,
             )
-            # Invalid URL might redirect or return validation error
-            assert response.status_code in [200, 302, 307, 400, 422]
+            # The endpoint does no URL validation, so the link is created
+            assert response.status_code == 302
 
     def test_web_links_view_nonexistent(self, client):
         """Test viewing a web link that doesn't exist."""
@@ -260,13 +294,18 @@ class TestWebLinksValidation:
         with patch("src.endpoints.web_links.db_ops") as mock_db_ops:
             mock_links = [
                 MagicMock(
-                    to_dict=lambda: {"pkid": "link-1", "title": "Searchable Link"}
+                    to_dict=lambda: {
+                        "pkid": "link-1",
+                        "title": "Searchable Link",
+                        "date_created": "2023-01-01T10:00:00",
+                        "date_updated": "2023-01-01T10:00:00",
+                    }
                 )
             ]
             mock_db_ops.read_query = AsyncMock(return_value=mock_links)
             mock_db_ops.count_query = AsyncMock(return_value=1)
 
-            response = client.get("/weblinks/search?q=searchable")
+            response = client.get("/weblinks/pagination?search_term=searchable")
             assert response.status_code == 200
 
 
@@ -496,7 +535,13 @@ class TestWebLinksEditAndUpdate:
 
     def test_update_comment_without_public(self, client, bypass_auth):
         """Test updating comment without public checkbox."""
-        with patch("src.endpoints.web_links.db_ops.update_one") as mock_update:
+        with (
+            patch("src.endpoints.web_links.db_ops.update_one") as mock_update,
+            patch(
+                "src.endpoints.web_links.link_preview.capture_full_page_screenshot",
+                new_callable=AsyncMock,
+            ),
+        ):
             mock_updated = MagicMock()
             mock_updated.pkid = "link-private"
             mock_update.return_value = mock_updated
@@ -511,7 +556,8 @@ class TestWebLinksEditAndUpdate:
                 },
                 follow_redirects=False,
             )
-            assert response.status_code in [200, 302, 307]
+            assert response.status_code == 302
+            assert mock_update.call_args.kwargs["new_values"]["public"] is False
 
     def test_update_comment_database_error(self, client, bypass_auth):
         """Test updating comment with database error."""
@@ -537,7 +583,7 @@ class TestWebLinksDeleteOperations:
         """Test delete weblink form for owner."""
         with patch("src.endpoints.web_links.db_ops.read_one_record") as mock_read:
             mock_link = MagicMock()
-            mock_link.user_id = "test-user"
+            mock_link.user_id = "test-user-123"  # the bypass_auth user
             mock_link.to_dict.return_value = {
                 "pkid": "delete-link",
                 "title": "Link to Delete",
@@ -546,27 +592,11 @@ class TestWebLinksDeleteOperations:
             mock_read.return_value = mock_link
 
             response = client.get("/weblinks/delete/delete-link")
-            assert response.status_code in [200, 307]
+            assert response.status_code == 200
 
-    def test_delete_weblink_form_admin(self, client, bypass_auth):
-        """Test delete weblink form for admin (using mock admin status)."""
-        with (
-            patch("src.endpoints.web_links.db_ops.read_one_record") as mock_read,
-            patch("src.functions.login_required.check_login") as mock_login,
-        ):
-
-            # Mock admin user
-            async def mock_admin_login(request):
-                request.state.user_info = {
-                    "user_identifier": "admin-user",
-                    "timezone": "America/New_York",
-                    "is_admin": True,
-                    "exp": 9999999999,
-                }
-                return request.state.user_info
-
-            mock_login.side_effect = mock_admin_login
-
+    def test_delete_weblink_form_admin(self, client, bypass_admin_auth):
+        """Test delete weblink form for an admin who does not own the link."""
+        with patch("src.endpoints.web_links.db_ops.read_one_record") as mock_read:
             mock_link = MagicMock()
             mock_link.user_id = "different-user"
             mock_link.to_dict.return_value = {
@@ -577,7 +607,7 @@ class TestWebLinksDeleteOperations:
             mock_read.return_value = mock_link
 
             response = client.get("/weblinks/delete/admin-delete-link")
-            assert response.status_code in [200, 307]
+            assert response.status_code == 200
 
     def test_delete_weblink_form_nonexistent(self, client, bypass_auth):
         """Test delete weblink form for non-existent link."""

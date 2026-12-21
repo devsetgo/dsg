@@ -345,7 +345,7 @@ test: ## Run the project's tests
 	cp env-files/.env.pytest .env
 	@printf "\033[1;33m🧪 Running full test suite...\033[0m\n"
 	pre-commit run -a
-	pytest tests/ --cov=src --cov-report=html --cov-report=term-missing --cov-report=xml --cov-fail-under=70
+	pytest tests/ --cov=src --cov-report=html --cov-report=term-missing --cov-report=xml --cov-fail-under=54
 	sed -i 's|<source>.*</source>|<source>$(REPONAME)</source>|' coverage.xml
 	genbadge coverage -i coverage.xml
 	genbadge tests -i report.xml

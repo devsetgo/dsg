@@ -17,8 +17,8 @@ class TestNotesCore:
     def test_notes_dashboard_unauthorized(self, client):
         """Test notes dashboard redirects when not authenticated."""
         response = client.get("/notes/")
-        assert response.status_code == 200
-        # Should redirect to error page or login
+        # Unauthenticated: redirected to /error/401, which returns the real status
+        assert response.status_code == 401
 
     @pytest.mark.asyncio
     @patch("src.endpoints.notes.db_ops")
@@ -492,7 +492,7 @@ class TestNotesBackgroundProcessing:
         mock_db_ops.update_one = AsyncMock()
 
         # Test the background function
-        await process_ai_analysis_background("note-123", "Test content")
+        await process_ai_analysis_background("note-123", "Test content", "user-123")
 
         # Verify AI was called
         mock_ai.get_analysis.assert_called_once()
@@ -515,7 +515,7 @@ class TestNotesBackgroundProcessing:
         mock_db_ops.update_one = AsyncMock()
 
         # Test the background function with error
-        await process_ai_analysis_background("note-123", "Test content")
+        await process_ai_analysis_background("note-123", "Test content", "user-123")
 
         # Verify error was logged and ai_fix was set to True
         mock_logger.error.assert_called()
