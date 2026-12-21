@@ -14,7 +14,7 @@ cat_list = ["is_post", "is_weblink", "is_system"]
 
 
 @router.get("/categories", response_class=ORJSONResponse)
-async def get_categories(category_name: str = Query(None, enum=cat_list)):
+async def get_categories(category_name: str = Query(None, json_schema_extra={"enum": cat_list})):
     try:
         if category_name is None:
             categories = await db_ops.read_query(
