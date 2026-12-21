@@ -43,8 +43,9 @@ class TestPosts:
     async def test_create_post(self, mock_db_ops, mock_ai, client, bypass_auth):
         """Test creating a new post."""
         # Mock AI responses with AsyncMock
-        mock_ai.get_tags = AsyncMock(return_value={"tags": ["test"]})
-        mock_ai.get_summary = AsyncMock(return_value="Test summary")
+        mock_ai.get_blog_post_analysis = AsyncMock(
+            return_value={"tags": ["test"], "summary": "Test summary"}
+        )
 
         # Mock database response for creation
         mock_post = MagicMock()

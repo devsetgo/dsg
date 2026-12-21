@@ -45,7 +45,13 @@ class TestPosts:
         mock_created_post = MagicMock()
         mock_created_post.pkid = "new-post-123"
 
-        with patch("src.endpoints.blog_posts.db_ops") as mock_db_ops:
+        with (
+            patch("src.endpoints.blog_posts.db_ops") as mock_db_ops,
+            patch("src.endpoints.blog_posts.ai") as mock_ai,
+        ):
+            mock_ai.get_blog_post_analysis = AsyncMock(
+                return_value={"tags": ["test"], "summary": "Test summary"}
+            )
             mock_db_ops.create_one = AsyncMock(return_value=mock_created_post)
 
             # Mock the redirect view
@@ -72,8 +78,9 @@ class TestPosts:
     async def test_create_post_with_ai(self, mock_db_ops, mock_ai, client, bypass_auth):
         """Test creating a new post with AI features."""
         # Mock AI responses with AsyncMock
-        mock_ai.get_tags = AsyncMock(return_value={"tags": ["test"]})
-        mock_ai.get_summary = AsyncMock(return_value="Test summary")
+        mock_ai.get_blog_post_analysis = AsyncMock(
+            return_value={"tags": ["test"], "summary": "Test summary"}
+        )
 
         # Mock database response for creation
         mock_post = MagicMock()

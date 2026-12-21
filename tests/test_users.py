@@ -3,6 +3,7 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
 
 from src.main import app
@@ -13,7 +14,8 @@ client = TestClient(app, follow_redirects=True)
 def test_login(client):
     """Test login endpoint access with client fixture."""
     response = client.get("/users/user-info")
-    assert response.status_code == 200
+    # Unauthenticated: redirected to /error/401, which returns the real status
+    assert response.status_code == 401
     assert (
         "<!DOCTYPE html>" in response.text
     )  # Check for a specific text in the HTML response
@@ -25,10 +27,12 @@ class TestUsers:
     @pytest.mark.asyncio
     async def test_edit_user_form(self, client, bypass_auth, mock_user):
         """Test edit user form loads."""
-        with patch("src.endpoints.users.db_ops.read_one_record"):
-            mock_user_obj = MagicMock()
-            mock_user_obj.to_dict.return_value = mock_user
-            AsyncMock(return_value=mock_user_obj)
+        mock_user_obj = MagicMock()
+        mock_user_obj.to_dict.return_value = mock_user
+        with patch(
+            "src.endpoints.users.db_ops.read_one_record",
+            new=AsyncMock(return_value=mock_user_obj),
+        ):
 
             response = client.get("/users/edit-user")
             assert response.status_code == 200
@@ -41,6 +45,7 @@ class TestUsers:
     ):
         """Test updating user with valid data."""
         mock_email_val.return_value = {"valid": True}
+        mock_db_ops.read_one_record = AsyncMock(return_value=MagicMock())
         mock_db_ops.update_one = AsyncMock(return_value=MagicMock())
 
         response = client.post(
@@ -132,13 +137,17 @@ class TestUsers:
         mock_db_ops.create_one = AsyncMock(return_value=created_user)
         mock_db_ops.update_one = AsyncMock(return_value=MagicMock())
 
-        response = client.get("/users/callback")
-        assert (
-            response.status_code == 200
-        )  # Changed from 302 to 200 due to redirect chain
+        response = client.get("/users/callback", follow_redirects=False)
+        assert response.status_code == 302
+        assert response.headers["location"] == "/users/edit-user"
 
     def test_github_login_standalone(self, client):
         """Test basic GitHub login endpoint access."""
-        # This is a simple test that doesn't require async
-        response = client.get("/users/github-login")
-        assert response.status_code in [200, 302, 307, 500]
+        # Mock the SSO redirect and don't follow it so no request reaches github.com
+        with patch("src.endpoints.users.sso") as mock_sso:
+            mock_sso.get_login_redirect = AsyncMock(
+                return_value=RedirectResponse("https://github.example/authorize")
+            )
+            response = client.get("/users/github-login", follow_redirects=False)
+        assert response.status_code == 307
+        assert response.headers["location"] == "https://github.example/authorize"
