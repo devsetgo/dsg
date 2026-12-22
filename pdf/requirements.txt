@@ -1,4 +1,0 @@
-autopep8
-black
-isort
-ocrmypdf==17.15.1
