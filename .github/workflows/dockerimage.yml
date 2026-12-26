@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Read the app version (bumpcalver writes it to the makefile)
         id: version
         run: echo "version=$(grep -m1 '^APP_VERSION' makefile | awk '{print $3}')" >> "$GITHUB_OUTPUT"
